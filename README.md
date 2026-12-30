@@ -1,3 +1,5 @@
+![拾光一日 · Light My Day](assets/banner-sticker.png)
+
 # 拾光一日 · Light My Day
 
 **把散落在相册里的零碎光影，一键整理成值得收藏和分享的年度作品。**
