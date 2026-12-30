@@ -1,0 +1,107 @@
+![我的一天 · 照片快剪技能](assets/banner-sticker.png)
+
+# 我的一天 · 全设备年度影像技能（v2.1 · 手机 / 相机 / AI 眼镜通用）
+
+现已支持三条独立管线，按需选用：
+
+- **模式 A · 照片快剪（原版 `my-day`）**：从相册挑高分照片，按一天时间轴（06:00–24:00）用 Node.js + FFmpeg 剪成 `1080×1620`（2:3）竖屏混剪短片。
+- **模式 B · 年度数据报告（`annual-report`）**：全量统计纯本地**任意设备**（手机 / 相机 / AI 眼镜）照片与视频，三级时间解析（EXIF → 文件名 → mtime），一键生成**统一主题色 7 页离线 H5** 与 **`9:16` / `2:3` HyperFrames 动效数据视频**（含手写描边封面片头、动态人格色与 BGM 断句渐弱对齐）。详见 [annual-report/README.md](annual-report/README.md)。
+- **模式 C · 七彩渐变九宫格（新版 `rainbow-9grid`）**：自动扫描全年照片去重过滤，按「左上深蓝 → 浅蓝 → 青绿 → 蓝绿 → 黄绿 → 金黄 → 暖黄 → 橙色 → 右下暖红」排布，支持护主体滑窗裁切、三档调色（含 V4 **HSL 分色提纯**）、`1px` 极细白线无外框 `1800×1800` 出图，自动剥离全部 EXIF 隐私元数据。详见 [rainbow-9grid/README.md](rainbow-9grid/README.md)。
+
+默认主题「我的一天」按**一天内的照片拍摄时间轴**成片：覆盖 06:00–24:00，以选中照片里最早的时间点开头，0 点前后的素材固定在片尾收尾，左上角只保留该照片的整点时间戳。素材时间范围按连续 12 个月（可跨年）圈定，成片叙事仍按一天展开。同时支持**自定义视频风格**（风景、运动、美食、旅行等），按风格完成「照片 → 视频」的快剪。
+
+选片有两种入口：一是对**高评分照片进行快速筛选**，技能先生成画质评分候选清单与故事板，用户确认后即出成片；二是**直接指定照片**，用候选编号 `--pick`、一个本地精选目录，或夸克分享链接，跳过筛选直接快剪。
+
+## 核心能力
+
+- **时间轴叙事**：按拍摄钟点推进，06:00–24:00 每个有素材的小时至少入片一张，最早时间点开头、0 点素材收尾；可选内置秒表滴答声，对齐每张照片的时间戳。
+- **多风格切换**：用 `--theme` 指定风景、运动、美食、旅行等风格，按时长与单张节奏反推镜头数，覆盖规则随风格放宽。
+- **高分快选与指定照片**：先评分、出清单、看故事板，确认后再渲染；也可用 `--pick` 报编号、指向本地精选目录，或从夸克分享链接直接取材。
+- **2:3 竖屏填充**：默认「全画面 + 模糊背景」（`--fit blur`，照片完整显示），也可「放大裁切铺满」（`--fit crop`，无模糊边、会裁掉部分构图）。
+- **全设备通用（v2.1）**：手机（iPhone / 安卓）、相机、AI 眼镜照片与视频均可直出；模式 A 默认 `--device-mode any`（可选 `quark` 仅留眼镜），模式 B 自动三级时间解析（EXIF `DateTimeOriginal` → 文件名正则 → `mtime`）并动态切换硬件彩蛋卡片。
+- **默认双水印**：模式 A 支持左下角标识 + 右下角文字水印（可换自定义图片、调整大小边距透明度，或用 `--watermark off` 关闭）。
+- **双端取材与输出**：本地文件夹与夸克网盘目录都能作为素材来源，成片可同时保存到本地和指定夸克目录，手机端直接观看。
+
+## 运行环境与多端兼容
+
+技能在**桌面端本地运行**，依赖 Node.js、ffmpeg/ffprobe 与本地文件系统。
+
+- Node.js 18 及以上。
+- ffmpeg / ffprobe 6.0 及以上；不在系统路径中时，用 `FFMPEG_PATH` / `FFPROBE_PATH` 指定。
+- 从夸克网盘取材时，需要官方「夸克网盘」技能的登录态。
+
+支持AI 助手，也兼容 WorkBuddy、Qoder、OpenClaw / Codex、Antigravity 等各类支持本地 Node.js 与技能目录规范的桌面客户端。网页端与手机端不运行本技能，手机端只用于观看成片。
+
+## 安装与快速开始
+
+把整个技能文件夹放进所用客户端的技能目录即可；部分桌面客户端也可在「扩展 → 技能 → 安装技能」中上传 `SKILL.md` 及 `scripts/`、`references/`、`assets/` 下的辅助文件。
+
+```bash
+# 环境自检
+node scripts/main.js probe
+
+# 第一步：只出候选清单与故事板，先看后剪
+node scripts/main.js run --src "<照片目录>" --start 2025-12-11 --end 2026-12-11 \
+  --music "<背景音乐文件>" --out-local "<输出目录>" --dry-run
+
+# 第二步：确认选片后去掉 --dry-run，正式成片
+node scripts/main.js run --src "<照片目录>" --start 2025-12-11 --end 2026-12-11 \
+  --music "<背景音乐文件>" --out-local "<输出目录>"
+
+# 直接指定照片编号快剪
+node scripts/main.js select --scan "<输出目录>/scan.json" --pick 6,23,88-90 --out-dir "<输出目录>"
+
+# 自定义风格：美食主题、30 秒
+node scripts/main.js run --src "<照片目录>" --start 2025-12-11 --end 2026-12-11 \
+  --theme 美食 --duration 30 --music "<背景音乐文件>" --out-local "<输出目录>"
+
+# 从夸克分享链接取材，默认只下载到本地临时目录，不转存网盘
+node scripts/main.js run --src-share "<分享链接>" --share-passcode "<提取码>" \
+  --start 2025-12-11 --end 2026-12-11 --music "<背景音乐文件>" --dry-run
+
+# 成片同时回传夸克目录
+node scripts/main.js run --src-quark "<夸克照片目录>" --start 2025-12-11 --end 2026-12-11 \
+  --music "<背景音乐文件>" --out-quark "<夸克输出目录>"
+```
+
+默认成片 30 秒、1080×1620、30 帧/秒，固定机位、交叉溶解；需要更清晰可输出 2K（`--width 1440 --height 2160 --fit crop`），需要按日期排序可加 `--order date`。
+
+## 目录结构
+
+```
+light-my-day/
+├── SKILL.md            # 双模式技能定义与交互流程（v2.1 · 全设备通用）
+├── MANUAL.md           # 模式 A 详细使用手册
+├── scripts/            # 模式 A：扫描、选片、渲染、夸克、时间戳、音效（默认 any 全设备）
+├── references/         # 模式 A：参数参考与故障排查
+├── assets/             # 模式 A：横幅、水印与内置音效
+└── annual-report/      # 模式 B：9:16 / 2:3 数据报告视频 + 7 页离线 H5（Python + HyperFrames + FFmpeg）
+    ├── README.md       # 完整 4 步出片教程 + 通用 BGM 卡点规范
+    ├── config.example.json
+    ├── scripts/        # build_report_data.py / trim_bgm_fade.py / build_annual_html.py
+    └── templates/
+        ├── hyperframes/      # 9:16 (1080×1920) 脱敏模板与占位数据
+        └── hyperframes-2x3/  # 2:3  (1080×1620) 脱敏模板（社媒遮挡最少）
+└── rainbow-9grid/      # 模式 C：七彩渐变朋友圈九宫格（Python + Pillow + NumPy，exif=0）
+    ├── README.md       # CLI 用法与三档调色说明
+    ├── requirements.txt
+    ├── rainbow_9grid.py
+    └── tests/smoke_test.py
+```
+
+## 安全与隐私约束
+
+- 夸克网盘源文件只读：不重命名、不移动、不删除。
+- 分享链接默认只下载到本地临时目录，不转存网盘；上传只写入用户明确指定的输出目录。
+- 照片不送往云端视觉模型，评分与渲染全部在本地完成。
+- 背景音乐由用户提供以规避版权；音效只用内置合成，不下载第三方素材。
+- 不读取官方夸克命令行工具源码，只调用其命令；未授权时不反复重试登录。
+
+## 相关文档
+
+- [详细使用手册（模式 A · 快剪）](MANUAL.md)
+- [年度报告模式文档（模式 B · H5 与 9:16 / 2:3 视频）](annual-report/README.md)
+- [七彩渐变九宫格文档（模式 C · 朋友圈九宫格）](rainbow-9grid/README.md)
+- [技能定义](SKILL.md)
+- [参数参考](references/usage.md)
+- [故障排查](references/troubleshooting.md)
