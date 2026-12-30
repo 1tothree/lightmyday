@@ -24,4 +24,5 @@ annual-report/**/assets/fonts/*.otf
 *.otf
 __pycache__/
 *.pyc
+dist/
 

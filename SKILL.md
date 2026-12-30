@@ -1,7 +1,16 @@
 ---
 name: light-my-day
+display_name: 拾光一日
+display_name_en: Light My Day
 version: 3.0.0
+author: "1tothree"
 description: 拾光一日（Light My Day）是一款本地个人影像创作工具，把手机、相机或 AI 眼镜里的零碎照片与视频，一键变成值得收藏和分享的年度作品。支持三大模式：① 一日快剪（按晨昏时间线把一年高光剪成 30 秒竖屏短片）；② 年度影像报告（生成 7 页离线视觉年鉴与动效回顾视频）；③ 渐变九宫格（自动筛选去重、柔和提纯色调，输出无隐私信息的 9 张 1800×1800 彩虹/连续渐变拼图）。当用户提到「拾光一日」「年度回顾」「一年高光」「年度影像报告」「照片剪成视频」「七彩渐变九宫格」「朋友圈年度拼图」「light my day」时使用。
+description_zh: 本地个人影像创作工具，支持一日快剪短片、7 页离线年度影像报告及无隐私 EXIF 的七彩渐变朋友圈九宫格。
+description_en: Local-first personal imaging toolkit turning a year of photos into a 30s highlight reel, 7-page annual report, or privacy-clean rainbow gradient 9-grid collage.
+examples_zh:
+  - "用拾光一日把我今年的照片剪成 30 秒年度快剪"
+  - "帮我生成一份 2026 年度影像报告和回顾视频"
+  - "把文件夹里的照片做成七彩渐变朋友圈九宫格"
 metadata:
   openclaw:
     emoji: "🎞️"
@@ -52,7 +61,7 @@ metadata:
 8. 音效只用内置合成音效（`--sfx auto`，由 `scripts/sfx.js` 现场合成），不要从网上下载第三方音效；BGM 仍由用户提供。
 9. 云端素材只取眼镜备份：用户没指定来源时，默认只扫「文件 > 我的备份 > 来自：Quark Glasses <型号> 备份」下的目录，其他备份（手机、PC、分享转存等）一律不抓；用户指定了目录则以用户为准。不要遍历网盘整盘「找照片」，官方 CLI 每列一个目录约 20-30 秒。
 10. 必须先对齐成片需求再筛照片：确认主题（默认一天时间线）、目标时长、单张节奏、运镜（固定还是 push/punch/跟随主题）、**2:3 填充方式（模糊背景还是放大裁切，必须问）**、BGM、输出位置；用户指定主题时还要先给出「大约需要多少张」的建议。双水印默认开启，不用单独询问，只有用户主动要求时才改 `--watermark`。不要跳过对齐直接扫描。
-11. 本 Skill 只在桌面端运行：依赖本地 Node.js、ffmpeg 与本地文件系统，兼容支持本地 Node.js 与技能目录规范的桌面 AI 办公/编程客户端（桌面 AI 办公/编程客户端、WorkBuddy、Qoder / Q Code、OpenClaw / Codex、Antigravity 等，可自动检索各自 `skills` 目录下的夸克 CLI）。网页端、钉钉入口、各类手机 App 都不在支持范围，不要引导用户在这些端安装或运行。
+11. 本 Skill 只在桌面端运行：依赖本地 Node.js、ffmpeg 与本地文件系统，兼容支持本地 Node.js 与技能目录规范的桌面 AI 办公/编程客户端（如 WorkBuddy、Qoder / Q Code、OpenClaw / Codex、Antigravity 等，可自动检索各自 `skills` 目录下的夸克 CLI）。网页端、钉钉入口、各类手机 App 都不在支持范围，不要引导用户在这些端安装或运行。
 
 ## 交互流程
 
@@ -152,7 +161,7 @@ node scripts/main.js run --src "<本地目录>" --start 2025-12-11 --end 2026-12
 
 ## 夸克授权
 
-本 Skill 复用AI 助手官方「夸克网盘」技能（`quarkclouddrive`）的登录态，不自行保存账号密码。
+本 Skill 复用 AI 助手官方「夸克网盘」技能（`quarkclouddrive`）的登录态，不自行保存账号密码。
 
 1. 先引导用户对AI 助手说：「登录夸克网盘」，由官方技能完成授权；或
 2. 用户提供 token 时执行 `node scripts/main.js quark-login --token <token>`（提醒用户不要发到公开聊天）。
